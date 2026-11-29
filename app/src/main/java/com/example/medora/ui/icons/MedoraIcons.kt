@@ -245,6 +245,13 @@ private fun bell(p: Pal) = icon("Bell") {
     fill(p.ink) { circle(12f, 20.2f, 1.5f) }
 }
 
+// Search: a soft lens with a dark rim and a dark handle.
+private fun search(p: Pal) = icon("Search") {
+    fill(p.soft) { circle(10.4f, 10.4f, 6.2f) }
+    line(p.ink, 2.2f) { circle(10.4f, 10.4f, 6.2f) }
+    line(p.ink, 2.6f) { moveTo(15.2f, 15.2f); lineTo(19.8f, 19.8f) }
+}
+
 object MedoraIcons {
     val Home: ImageVector by lazy { home(LightPal) }
     val Library: ImageVector by lazy { library(LightPal) }
@@ -260,6 +267,7 @@ object MedoraIcons {
     val Sliders: ImageVector by lazy { sliders(LightPal) }
     val Planner: ImageVector by lazy { planner(LightPal) }
     val Bell: ImageVector by lazy { bell(LightPal) }
+    val Search: ImageVector by lazy { search(LightPal) }
 
     // The same icons for the dark theme.
     internal val dark: Map<ImageVector, ImageVector> by lazy {
@@ -278,6 +286,7 @@ object MedoraIcons {
             Sliders to sliders(DarkPal),
             Planner to planner(DarkPal),
             Bell to bell(DarkPal),
+            Search to search(DarkPal),
         )
     }
 }

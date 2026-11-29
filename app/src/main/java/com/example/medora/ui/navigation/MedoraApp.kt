@@ -21,6 +21,7 @@ import com.example.medora.settings.AppPrefs
 import com.example.medora.ui.screens.GoalSetupScreen
 import com.example.medora.ui.screens.OnboardingScreen
 import com.example.medora.ui.screens.SplashScreen
+import com.example.medora.ui.screens.SearchScreen
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -58,6 +59,7 @@ import com.example.medora.ui.screens.PendingFocus
 
 private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_NOTIFICATIONS = "notifications"
+private const val ROUTE_SEARCH = "search"
 private const val ROUTE_LECTURE = "lecture/{id}"
 private const val ROUTE_REVIEW = "review"
 private const val ROUTE_QUIZ = "quiz"
@@ -89,6 +91,7 @@ fun MedoraApp() {
     val tab = Tab.values().firstOrNull { it.route == route }
     val isSettings = route == ROUTE_SETTINGS
     val isNotifications = route == ROUTE_NOTIFICATIONS
+    val isSearch = route == ROUTE_SEARCH
     val isLecture = route == ROUTE_LECTURE
     val isReview = route == ROUTE_REVIEW
     val isQuiz = route == ROUTE_QUIZ
@@ -102,11 +105,12 @@ fun MedoraApp() {
     val isFlow = route == ROUTE_SPLASH || route == ROUTE_ONBOARDING || route == ROUTE_GOAL || isReview || isQuiz || isExam || isPractice || isMistakes || isSources || isPacks || isNotifications
     // The Focus screen (Study tab) has its own capsules on top, so no top bar there.
     val noTopBar = isFlow || tab == Tab.Study
-    val isSub = isSettings || isNotifications || isLecture || isReview || isQuiz || isNote || isExam || isSources || isPractice || isMistakes || isPacks
+    val isSub = isSettings || isNotifications || isSearch || isLecture || isReview || isQuiz || isNote || isExam || isSources || isPractice || isMistakes || isPacks
 
     val titleRes = when {
         isSettings -> R.string.settings
         isNotifications -> R.string.b10_notif_title
+        isSearch -> R.string.b12_search_title
         isLecture -> R.string.lecture_details
         isReview -> R.string.review_title
         isQuiz -> R.string.quiz_title
@@ -157,12 +161,14 @@ fun MedoraApp() {
                         HomeScreen(
                             onReview = { navController.navigate(ROUTE_REVIEW) },
                             onOpenLecture = { navController.navigate("lecture/$it") },
+                            onSearch = { navController.navigate(ROUTE_SEARCH) },
                         )
                     }
                     composable(Tab.Library.route) {
                         LibraryScreen(
                             onOpenLecture = { navController.navigate("lecture/$it") },
                             onOpenPacks = { navController.navigate(ROUTE_PACKS) },
+                            onSearch = { navController.navigate(ROUTE_SEARCH) },
                         )
                     }
                     composable(Tab.Study.route) {
@@ -190,6 +196,9 @@ fun MedoraApp() {
                     }
                     composable(ROUTE_SETTINGS) {
                         SettingsScreen(onOpenNotifications = { navController.navigate(ROUTE_NOTIFICATIONS) })
+                    }
+                    composable(ROUTE_SEARCH) {
+                        SearchScreen(onOpenLecture = { navController.navigate("lecture/$it") })
                     }
                     composable(ROUTE_NOTIFICATIONS) { NotificationsScreen(onBack = { navController.popBackStack() }) }
                     composable(ROUTE_REVIEW) {

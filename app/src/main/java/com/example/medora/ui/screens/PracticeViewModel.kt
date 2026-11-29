@@ -65,7 +65,7 @@ class PracticeViewModel(app: Application) : AndroidViewModel(app) {
     private fun load() {
         loaded = false
         viewModelScope.launch {
-            val cards = db.cardDao().getAll()
+            val cards = db.cardDao().getAll().filter { it.type != 2 }
             val contents = db.lectureDao().getAll().associate { it.id to it.content }
             items = when (mode) {
                 PRACTICE_TF -> trueFalse(cards, contents)

@@ -4,6 +4,9 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.medora.data.Card
+import com.example.medora.domain.Cloze
+import com.example.medora.domain.Occlusion
+import com.example.medora.domain.OcclusionRect
 import com.example.medora.data.CardRepository
 import com.example.medora.data.MedoraDatabase
 import com.example.medora.domain.CardSuggester
@@ -39,6 +42,14 @@ class CardsViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             repo.addAll(items.map { Card(lectureId = lectureId, front = it.front, back = it.back, source = it.source) })
         }
+    }
+
+    fun addCloze(lectureId: Long, raw: String) {
+        viewModelScope.launch { repo.addAll(Cloze.toCards(lectureId, raw)) }
+    }
+
+    fun addOcclusion(lectureId: Long, imagePath: String, rects: List<OcclusionRect>) {
+        viewModelScope.launch { repo.addAll(Occlusion.toCards(lectureId, imagePath, rects)) }
     }
 
     fun delete(card: Card) {

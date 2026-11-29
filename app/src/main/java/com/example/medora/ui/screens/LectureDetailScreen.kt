@@ -97,6 +97,8 @@ fun LectureDetailScreen(
     val cards by remember(id) { cardsVm.cardsOf(id) }.collectAsState(initial = emptyList())
     val lines = remember(lecture?.content) { lecture?.content.orEmpty().split("\n") }
     var draft by remember { mutableStateOf<CardDraft?>(null) }
+    var showCloze by remember { mutableStateOf(false) }
+    var showOcclusion by remember { mutableStateOf(false) }
     var suggestions by remember { mutableStateOf<List<CardSuggester.Suggestion>?>(null) }
     var showOrganize by remember { mutableStateOf(false) }
     val insights = remember(lecture?.insightsJson) { Insights.parse(lecture?.insightsJson.orEmpty()) }
@@ -231,6 +233,20 @@ fun LectureDetailScreen(
                             onClick = {
                                 close()
                                 draft = CardDraft("", "", "")
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.b12_add_cloze)) },
+                            onClick = {
+                                close()
+                                showCloze = true
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.b12_add_occlusion)) },
+                            onClick = {
+                                close()
+                                showOcclusion = true
                             },
                         )
                         if (current.content.isNotBlank() && !aiVm.busy) {
@@ -403,6 +419,25 @@ fun LectureDetailScreen(
         )
     }
 
+    if (showCloze) {
+        ClozeEditorDialog(
+            onDismiss = { showCloze = false },
+            onSave = { raw ->
+                cardsVm.addCloze(id, raw)
+                showCloze = false
+            },
+        )
+    }
+    if (showOcclusion) {
+        OcclusionEditorDialog(
+            onDismiss = { showOcclusion = false },
+            onSave = { imagePath, rects ->
+                cardsVm.addOcclusion(id, imagePath, rects)
+                showOcclusion = false
+            },
+        )
+    }
+
     aiVm.newCards?.let { list ->
         SuggestionsDialog(
             items = list,
@@ -444,8 +479,13 @@ private fun CardRow(card: Card, onDelete: () -> Unit) {
     MedoraCard(modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(card.front, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Text(card.back, style = MaterialTheme.typography.bodyMedium)
+                if (card.type == 2) {
+                    OcclusionCardImage(card, revealed = true, modifier = Modifier.width(140.dp))
+                    Text(stringResource(R.string.b12_occ_card_label, card.ord + 1), style = MaterialTheme.typography.bodySmall)
+                } else {
+                    Text(card.front, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(card.back, style = MaterialTheme.typography.bodyMedium)
+                }
             }
             TextButton(onClick = onDelete) { Text(stringResource(R.string.delete)) }
         }

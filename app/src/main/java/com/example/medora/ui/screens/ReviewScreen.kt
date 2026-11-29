@@ -185,22 +185,30 @@ private fun CardSession(glass: LayerBackdrop, vm: ReviewViewModel, onOpenLecture
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text(
-                    text = card.front,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                )
+                if (card.type == 2) {
+                    OcclusionCardImage(card, revealed = vm.revealed, modifier = Modifier.fillMaxWidth())
+                } else {
+                    Text(
+                        text = card.front,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 if (vm.revealed) {
                     Spacer(Modifier.height(Spacing.l))
                     Box(Modifier.fillMaxWidth().height(1.dp).background(ImmersiveGlass.line))
                     Spacer(Modifier.height(Spacing.l))
-                    Text(
-                        text = card.back,
-                        style = MaterialTheme.typography.bodyLarge,
-                        textAlign = TextAlign.Center,
-                    )
-                    if (card.source.isNotBlank() && card.source != card.back) {
+                    when (card.type) {
+                        2 -> {}
+                        1 -> ClozeFullText(card)
+                        else -> Text(
+                            text = card.back,
+                            style = MaterialTheme.typography.bodyLarge,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                    if (card.type == 0 && card.source.isNotBlank() && card.source != card.back) {
                         Spacer(Modifier.height(Spacing.m))
                         Text(
                             text = stringResource(R.string.source_label) + ": " + card.source,

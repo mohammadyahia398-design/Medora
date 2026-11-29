@@ -34,4 +34,11 @@ data class Card(
     @ColumnInfo(defaultValue = "0") val reps: Int = 0,
     @ColumnInfo(defaultValue = "0") val lapses: Int = 0,
     @ColumnInfo(defaultValue = "0") val lastReview: Long = 0,
+    // v9: card type. 0 = basic, 1 = cloze, 2 = image occlusion.
+    // cloze: extra = text with {{c1::answer}}, ord = which cloze number this card hides.
+    // image occlusion: imagePath = image in note_images, extra = JSON list of masks, ord = the mask this card hides.
+    @ColumnInfo(defaultValue = "0") val type: Int = 0,
+    @ColumnInfo(defaultValue = "''") val extra: String = "",
+    @ColumnInfo(defaultValue = "''") val imagePath: String = "",
+    @ColumnInfo(defaultValue = "0") val ord: Int = 0,
 )

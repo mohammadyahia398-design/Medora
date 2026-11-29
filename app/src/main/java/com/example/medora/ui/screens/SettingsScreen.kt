@@ -198,6 +198,10 @@ fun SettingsScreen(onOpenNotifications: () -> Unit = {}) {
             }
         }
 
+        AutoBackupCard()
+
+        AnkiCard()
+
         DeleteDataCard()
     }
 }

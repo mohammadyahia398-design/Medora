@@ -61,6 +61,7 @@ import com.example.medora.ui.components.plainNote
 import com.example.medora.ui.components.MedoraCard
 import com.example.medora.ui.components.MedoraArrowButton
 import com.example.medora.ui.components.MedoraScreenTitle
+import com.example.medora.ui.components.MedoraSearchPill
 import com.example.medora.ui.components.MedoraTextTabs
 import com.example.medora.ui.icons.MedoraIcons
 import com.example.medora.ui.icons.themed
@@ -114,6 +115,7 @@ private fun groupLectures(
 fun LibraryScreen(
     onOpenLecture: (Long) -> Unit,
     onOpenPacks: () -> Unit = {},
+    onSearch: () -> Unit = {},
     vm: LibraryViewModel = viewModel(),
 ) {
     val lectures by vm.lectures.collectAsState()
@@ -165,6 +167,9 @@ fun LibraryScreen(
             ) {
                 item(key = "title") {
                     MedoraScreenTitle(stringResource(if (tab == 1) R.string.b6_notes_title else R.string.tab_library))
+                }
+                item(key = "search") {
+                    MedoraSearchPill(onClick = onSearch)
                 }
                 item(key = "tabs") {
                     MedoraTextTabs(

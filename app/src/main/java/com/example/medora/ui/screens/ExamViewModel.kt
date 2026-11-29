@@ -79,7 +79,7 @@ class ExamViewModel(app: Application) : AndroidViewModel(app) {
     private fun load() {
         viewModelScope.launch {
             val contents = db.lectureDao().getAll().associate { it.id to it.content }
-            val fromCards = cardQuestions(repo.getAll(), contents)
+            val fromCards = cardQuestions(repo.getAll().filter { it.type != 2 }, contents)
             val fromAi = aiDao.getAll().mapNotNull { aiQuestion(it, contents) }
             pool = (fromCards + fromAi).shuffled().take(POOL_MAX)
             available = pool.size

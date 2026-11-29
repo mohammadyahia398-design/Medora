@@ -36,6 +36,10 @@ object BackupManager {
             sql.query("SELECT stickersJson FROM lectures").use { c ->
                 while (c.moveToNext()) used += Stickers.imagePaths(c.getString(0).orEmpty())
             }
+            // Images of image-occlusion cards.
+            sql.query("SELECT imagePath FROM cards WHERE imagePath != ''").use { c ->
+                while (c.moveToNext()) used += c.getString(0).orEmpty()
+            }
             // My stickers library is kept too.
             used += StickerLibrary.list(context)
             NoteImages.deleteUnused(context, used)
@@ -157,7 +161,7 @@ object BackupManager {
                     "SELECT name FROM sqlite_master WHERE type='table' AND name='lectures'",
                     null,
                 ).use { it.moveToFirst() }
-                db.version in 1..7 && hasLectures
+                db.version in 1..9 && hasLectures
             }
         } catch (e: Exception) {
             false

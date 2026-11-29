@@ -145,9 +145,19 @@ private val MIGRATION_7_8 = object : Migration(7, 8) {
     }
 }
 
+// Version 9: cloze and image-occlusion cards. Four new columns on cards, all data is kept.
+private val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `cards` ADD COLUMN `type` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `cards` ADD COLUMN `extra` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `cards` ADD COLUMN `imagePath` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `cards` ADD COLUMN `ord` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 @Database(
     entities = [Lecture::class, Card::class, ReviewLog::class, QuizResult::class, AiQuestion::class, Mistake::class, StudyPack::class, StudyTask::class, AppNotification::class],
-    version = 8,
+    version = 9,
     exportSchema = false,
 )
 abstract class MedoraDatabase : RoomDatabase() {
@@ -177,7 +187,7 @@ abstract class MedoraDatabase : RoomDatabase() {
                     context.applicationContext,
                     MedoraDatabase::class.java,
                     "medora.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).build().also { instance = it }
             }
     }
 }

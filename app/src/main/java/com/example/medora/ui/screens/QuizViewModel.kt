@@ -63,7 +63,7 @@ class QuizViewModel(app: Application) : AndroidViewModel(app) {
     private fun load() {
         viewModelScope.launch {
             val contents = db.lectureDao().getAll().associate { it.id to it.content }
-            val fromCards = fromCards(repo.getAll(), contents)
+            val fromCards = fromCards(repo.getAll().filter { it.type != 2 }, contents)
             val fromAi = aiDao.getAll().mapNotNull { fromAi(it, contents) }
             questions = (fromCards + fromAi).shuffled().take(MAX_QUESTIONS)
             index = 0

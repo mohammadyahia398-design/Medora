@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Card types -->
+    <string name="b12_add_cloze">Add fill-in-the-blank card</string>
+    <string name="b12_add_occlusion">Add image-occlusion card</string>
+    <string name="b12_cloze_title">Fill-in-the-blank card</string>
+    <string name="b12_cloze_hint">Write the sentence, select a word, then tap \"Hide selected\". You can also type {{c1::word}} yourself. Each number makes one card.</string>
+    <string name="b12_cloze_text">Sentence</string>
+    <string name="b12_cloze_hide">Hide selected</string>
+    <string name="b12_cloze_count">%1$d cards will be created</string>
+    <string name="b12_occ_title">Image-occlusion card</string>
+    <string name="b12_occ_hint">Pick an image, then drag with your finger to cover the parts you want to remember. Each cover makes one card.</string>
+    <string name="b12_occ_pick">Pick an image</string>
+    <string name="b12_occ_other">Other image</string>
+    <string name="b12_occ_undo">Undo last</string>
+    <string name="b12_occ_count">Covers: %1$d</string>
+    <string name="b12_occ_failed">Could not open this image.</string>
+    <string name="b12_occ_card_label">Cover %1$d</string>
+
+    <!-- Search -->
+    <string name="b12_search_title">Search</string>
+    <string name="b12_search_hint">Search lectures, notes and cards</string>
+    <string name="b12_search_clear">Clear</string>
+    <string name="b12_search_start">Type at least two letters.</string>
+    <string name="b12_search_none">No results.</string>
+    <string name="b12_search_lectures">Lectures</string>
+    <string name="b12_search_notes">Inside notes</string>
+    <string name="b12_search_cards">Cards</string>
+
+    <!-- Automatic backup -->
+    <string name="b12_auto_title">Automatic backup</string>
+    <string name="b12_auto_hint">Saves a backup file in a folder you choose. Only the newest %1$d are kept.</string>
+    <string name="b12_auto_enable">Automatic backup</string>
+    <string name="b12_auto_daily">Every day</string>
+    <string name="b12_auto_weekly">Every week</string>
+    <string name="b12_auto_folder">Folder: %1$s</string>
+    <string name="b12_auto_choose">Choose folder</string>
+    <string name="b12_auto_now">Back up now</string>
+    <string name="b12_auto_started">Backup started. The time of the last backup will show here.</string>
+    <string name="b12_auto_last_ok">Last backup: %1$s</string>
+    <string name="b12_auto_last_fail">Last backup failed: %1$s. Check the folder.</string>
+
+    <!-- Anki -->
+    <string name="b12_anki_title">Anki</string>
+    <string name="b12_anki_hint">Import an .apkg file or a text file from Anki. Export a text file that Anki can import. Images are not included.</string>
+    <string name="b12_anki_import">Import from Anki</string>
+    <string name="b12_anki_export">Export for Anki</string>
+    <string name="b12_anki_imported">Imported %1$d cards.</string>
+    <string name="b12_anki_exported">Exported %1$d cards.</string>
+    <string name="b12_anki_unsupported">This file uses the new Anki format. In Anki, export again and turn on \"Support older Anki versions\".</string>
+    <string name="b12_anki_empty">No cards found in this file.</string>
+    <string name="b12_anki_failed">Import failed.</string>
+    <string name="b12_anki_export_failed">Export failed.</string>
+</resources>

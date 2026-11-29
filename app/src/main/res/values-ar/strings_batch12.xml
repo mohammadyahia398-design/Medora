@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Card types -->
+    <string name="b12_add_cloze">إضافة بطاقة ملء الفراغ</string>
+    <string name="b12_add_occlusion">إضافة بطاقة إخفاء جزء من صورة</string>
+    <string name="b12_cloze_title">بطاقة ملء الفراغ</string>
+    <string name="b12_cloze_hint">اكتب الجملة، ثم حدّد كلمة واضغط \"إخفاء المحدد\". أو اكتب {{c1::الكلمة}} بنفسك. كل رقم يصنع بطاقة.</string>
+    <string name="b12_cloze_text">الجملة</string>
+    <string name="b12_cloze_hide">إخفاء المحدد</string>
+    <string name="b12_cloze_count">سيتم إنشاء %1$d بطاقات</string>
+    <string name="b12_occ_title">بطاقة إخفاء جزء من صورة</string>
+    <string name="b12_occ_hint">اختر صورة، ثم اسحب بإصبعك لتغطية الأجزاء التي تريد حفظها. كل غطاء يصنع بطاقة.</string>
+    <string name="b12_occ_pick">اختيار صورة</string>
+    <string name="b12_occ_other">صورة أخرى</string>
+    <string name="b12_occ_undo">تراجع عن الأخير</string>
+    <string name="b12_occ_count">عدد الأغطية: %1$d</string>
+    <string name="b12_occ_failed">تعذّر فتح هذه الصورة.</string>
+    <string name="b12_occ_card_label">الغطاء %1$d</string>
+
+    <!-- Search -->
+    <string name="b12_search_title">البحث</string>
+    <string name="b12_search_hint">ابحث في المحاضرات والملاحظات والبطاقات</string>
+    <string name="b12_search_clear">مسح</string>
+    <string name="b12_search_start">اكتب حرفين على الأقل.</string>
+    <string name="b12_search_none">لا توجد نتائج.</string>
+    <string name="b12_search_lectures">المحاضرات</string>
+    <string name="b12_search_notes">داخل الملاحظات</string>
+    <string name="b12_search_cards">البطاقات</string>
+
+    <!-- Automatic backup -->
+    <string name="b12_auto_title">النسخ الاحتياطي التلقائي</string>
+    <string name="b12_auto_hint">يحفظ ملف نسخة احتياطية في مجلد تختاره. يبقى آخر %1$d فقط.</string>
+    <string name="b12_auto_enable">نسخ احتياطي تلقائي</string>
+    <string name="b12_auto_daily">كل يوم</string>
+    <string name="b12_auto_weekly">كل أسبوع</string>
+    <string name="b12_auto_folder">المجلد: %1$s</string>
+    <string name="b12_auto_choose">اختيار المجلد</string>
+    <string name="b12_auto_now">نسخ الآن</string>
+    <string name="b12_auto_started">بدأ النسخ. سيظهر وقت آخر نسخة هنا.</string>
+    <string name="b12_auto_last_ok">آخر نسخة: %1$s</string>
+    <string name="b12_auto_last_fail">فشلت آخر نسخة: %1$s. تأكد من المجلد.</string>
+
+    <!-- Anki -->
+    <string name="b12_anki_title">Anki</string>
+    <string name="b12_anki_hint">استورد ملف .apkg أو ملفاً نصياً من Anki. وصدّر ملفاً نصياً يستطيع Anki استيراده. الصور غير مشمولة.</string>
+    <string name="b12_anki_import">استيراد من Anki</string>
+    <string name="b12_anki_export">تصدير إلى Anki</string>
+    <string name="b12_anki_imported">تم استيراد %1$d بطاقة.</string>
+    <string name="b12_anki_exported">تم تصدير %1$d بطاقة.</string>
+    <string name="b12_anki_unsupported">هذا الملف بصيغة Anki الجديدة. في Anki صدّر من جديد وفعّل \"Support older Anki versions\".</string>
+    <string name="b12_anki_empty">لا توجد بطاقات في هذا الملف.</string>
+    <string name="b12_anki_failed">فشل الاستيراد.</string>
+    <string name="b12_anki_export_failed">فشل التصدير.</string>
+</resources>

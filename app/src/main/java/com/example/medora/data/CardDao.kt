@@ -18,6 +18,12 @@ interface CardDao {
     @Query("SELECT * FROM cards")
     suspend fun getAll(): List<Card>
 
+    @Query(
+        "SELECT * FROM cards WHERE front LIKE :q ESCAPE '\\' OR back LIKE :q ESCAPE '\\' " +
+            "OR source LIKE :q ESCAPE '\\' ORDER BY createdAt DESC LIMIT 60",
+    )
+    suspend fun search(q: String): List<Card>
+
     @Query("SELECT * FROM cards WHERE due <= :now ORDER BY due ASC LIMIT :limit")
     suspend fun getDue(now: Long, limit: Int): List<Card>
 

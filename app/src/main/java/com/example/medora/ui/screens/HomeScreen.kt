@@ -51,6 +51,7 @@ import com.example.medora.ui.theme.MedoraColors
 import com.example.medora.ui.theme.LocalMedoraDark
 import com.example.medora.ui.components.MedoraArrowButton
 import com.example.medora.ui.components.MedoraScreenTitle
+import com.example.medora.ui.components.MedoraSearchPill
 import com.example.medora.ui.theme.Spacing
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -117,6 +118,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 fun HomeScreen(
     onReview: () -> Unit = {},
     onOpenLecture: (Long) -> Unit = {},
+    onSearch: () -> Unit = {},
     vm: HomeViewModel = viewModel(),
     weekVm: StudyWeekViewModel = viewModel(),
 ) {
@@ -127,6 +129,7 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(Spacing.l),
     ) {
         MedoraScreenTitle(stringResource(R.string.home_title))
+        MedoraSearchPill(onClick = onSearch)
         HeroCard(s, onReview)
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
