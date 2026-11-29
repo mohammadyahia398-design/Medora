@@ -72,6 +72,10 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
+import com.example.medora.ui.components.MedoraGlassButton
+import com.example.medora.ui.components.glassSource
+import com.example.medora.ui.components.rememberGlassBackdrop
+import androidx.compose.ui.graphics.ColorFilter
 
 private const val DAY_MS = 86_400_000L
 private val MINUTE_CHOICES = listOf(15, 25, 45, 60)
@@ -137,14 +141,19 @@ fun PlannerScreen(onFocus: (StudyTask) -> Unit, vm: PlannerViewModel = viewModel
     val weekEnd = nextDay(week0, 7)
     val weekTasks = tasks.filter { it.day in week0 until weekEnd }
 
+    // Glass backdrop for the floating + button.
+    val glass = rememberGlassBackdrop()
+    Box(modifier = Modifier.fillMaxSize()) {
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.l),
+        modifier = Modifier
+            .fillMaxSize()
+            .glassSource(glass)
+            .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
+            .padding(Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            MedoraScreenTitle(stringResource(R.string.b5_title), modifier = Modifier.weight(1f))
-            RoundIconButton(MedoraIcons.Plus, stringResource(R.string.b5_add), onClick = { adding = true })
-        }
+        MedoraScreenTitle(stringResource(R.string.b5_title))
         PillTabs(
             titles = listOf(stringResource(R.string.b5_tab_day), stringResource(R.string.b5_tab_week), stringResource(R.string.b5_tab_all)),
             selected = tab,
@@ -184,6 +193,23 @@ fun PlannerScreen(onFocus: (StudyTask) -> Unit, vm: PlannerViewModel = viewModel
                 }
             }
         }
+        Spacer(Modifier.height(64.dp))
+    }
+    MedoraGlassButton(
+        onClick = { adding = true },
+        backdrop = glass,
+        modifier = Modifier.align(Alignment.BottomEnd).padding(Spacing.l).size(56.dp),
+        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
+        fallback = MaterialTheme.colorScheme.primary,
+        round = true,
+    ) {
+        Image(
+            imageVector = MedoraIcons.Plus.themed(),
+            contentDescription = stringResource(R.string.b5_add),
+            modifier = Modifier.size(24.dp),
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onPrimary),
+        )
+    }
     }
 
     if (adding) {

@@ -30,8 +30,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.medora.R
-import com.example.medora.ui.components.MedoraBottomBar
-import com.example.medora.ui.components.MedoraBottomItem
+import com.example.medora.ui.components.MedoraLiquidBottomBar
 import com.example.medora.ui.components.MedoraTopBar
 import com.example.medora.ui.theme.Dimens
 import com.kyant.backdrop.backdrops.layerBackdrop
@@ -100,7 +99,7 @@ fun MedoraApp() {
     val isMistakes = route == ROUTE_MISTAKES
     val isPacks = route == ROUTE_PACKS || route == ROUTE_PACK
     // Splash, onboarding, goal, and the dark study screens (cards, quiz) draw their own top area.
-    val isFlow = route == ROUTE_SPLASH || route == ROUTE_ONBOARDING || route == ROUTE_GOAL || isReview || isQuiz
+    val isFlow = route == ROUTE_SPLASH || route == ROUTE_ONBOARDING || route == ROUTE_GOAL || isReview || isQuiz || isExam || isPractice
     // The Focus screen (Study tab) has its own capsules on top, so no top bar there.
     val noTopBar = isFlow || tab == Tab.Study
     val isSub = isSettings || isNotifications || isLecture || isReview || isQuiz || isNote || isExam || isSources || isPractice || isMistakes || isPacks
@@ -158,6 +157,7 @@ fun MedoraApp() {
                         HomeScreen(
                             onReview = { navController.navigate(ROUTE_REVIEW) },
                             onOpenLecture = { navController.navigate("lecture/$it") },
+                            onBack = { navController.popBackStack() },
                         )
                     }
                     composable(Tab.Library.route) {
@@ -200,7 +200,10 @@ fun MedoraApp() {
                         )
                     }
                     composable(ROUTE_EXAM) {
-                        ExamScreen(onOpenLecture = { navController.navigate("lecture/$it") })
+                        ExamScreen(
+                            onOpenLecture = { navController.navigate("lecture/$it") },
+                            onBack = { navController.popBackStack() },
+                        )
                     }
                     composable(ROUTE_SOURCES) { SourcesScreen() }
                     composable(ROUTE_MISTAKES) {
@@ -256,6 +259,7 @@ fun MedoraApp() {
         if (!noTopBar) MedoraTopBar(
             title = if (tab == Tab.Home || tab == Tab.Library || tab == Tab.Progress || tab == Tab.Planner || isNotifications) "" else stringResource(titleRes),
             modifier = Modifier.align(Alignment.TopCenter),
+            backdrop = backdrop,
             startIcon = if (isSub) MedoraIcons.Back else null,
             startDescription = stringResource(R.string.back),
             onStart = { navController.popBackStack() },
@@ -273,21 +277,21 @@ fun MedoraApp() {
                     restoreState = true
                 }
             }
-            MedoraBottomBar(
+            val tabs = Tab.values()
+            MedoraLiquidBottomBar(
+                backdrop = backdrop,
+                selectedIndex = tabs.indexOf(tab).coerceAtLeast(0),
+                onSelect = { i ->
+                    val item = tabs[i]
+                    if (item != tab) goTab(item)
+                },
+                icons = tabs.map { it.icon },
+                labels = tabs.map { stringResource(it.label) },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
                     .padding(start = Dimens.screenPadding, end = Dimens.screenPadding, bottom = 12.dp),
-            ) {
-                Tab.values().forEach { item ->
-                    MedoraBottomItem(
-                        icon = item.icon,
-                        label = stringResource(item.label),
-                        selected = item == tab,
-                        onClick = { goTab(item) },
-                    )
-                }
-            }
+            )
         }
     }
 }

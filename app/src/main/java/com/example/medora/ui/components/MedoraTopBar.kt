@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.medora.ui.icons.themed
 import com.example.medora.ui.theme.Dimens
+import com.kyant.backdrop.Backdrop
 
 // Flat top bar: no capsule behind the title. The title is centered.
 // Back (or nothing) on the start side, one optional round button on the end side.
@@ -36,6 +37,8 @@ fun MedoraTopBar(
     endIcon: ImageVector? = null,
     endDescription: String? = null,
     onEnd: () -> Unit = {},
+    // When set, the round buttons are liquid glass over this backdrop.
+    backdrop: Backdrop? = null,
 ) {
     Row(
         modifier = modifier
@@ -48,7 +51,7 @@ fun MedoraTopBar(
     ) {
         Box(modifier = Modifier.size(Dimens.touch), contentAlignment = Alignment.Center) {
             if (startIcon != null) {
-                RoundIconButton(startIcon, startDescription, onStart)
+                RoundIconButton(startIcon, startDescription, onStart, backdrop = backdrop)
             }
         }
         Text(
@@ -61,7 +64,7 @@ fun MedoraTopBar(
         )
         Box(modifier = Modifier.size(Dimens.touch), contentAlignment = Alignment.Center) {
             if (endIcon != null) {
-                RoundIconButton(endIcon, endDescription, onEnd)
+                RoundIconButton(endIcon, endDescription, onEnd, backdrop = backdrop)
             }
         }
     }
@@ -74,7 +77,25 @@ fun RoundIconButton(
     description: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    backdrop: Backdrop? = null,
 ) {
+    if (backdrop != null) {
+        MedoraGlassButton(
+            onClick = onClick,
+            backdrop = backdrop,
+            modifier = modifier.size(Dimens.roundButton),
+            tint = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
+            fallback = MaterialTheme.colorScheme.surface,
+            round = true,
+        ) {
+            Image(
+                imageVector = icon.themed(),
+                contentDescription = description,
+                modifier = Modifier.size(Dimens.iconM),
+            )
+        }
+        return
+    }
     Box(
         modifier = modifier
             .size(Dimens.roundButton)

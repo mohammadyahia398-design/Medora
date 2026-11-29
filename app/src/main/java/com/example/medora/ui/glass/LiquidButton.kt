@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastCoerceAtMost
 import androidx.compose.ui.util.lerp
@@ -37,6 +38,10 @@ fun LiquidButton(
     backdrop: Backdrop,
     modifier: Modifier = Modifier,
     surfaceColor: Color = Color.Unspecified,
+    // MEDORA additions: off state, and sizes so the same button can be a round icon button.
+    enabled: Boolean = true,
+    minHeight: Dp = 48f.dp,
+    horizontalPadding: Dp = 16f.dp,
     content: @Composable RowScope.() -> Unit,
 ) {
     val animationScope = rememberCoroutineScope()
@@ -80,6 +85,7 @@ fun LiquidButton(
                 },
             )
             .clickable(
+                enabled = enabled,
                 interactionSource = null,
                 indication = null,
                 role = Role.Button,
@@ -87,8 +93,8 @@ fun LiquidButton(
             )
             .then(interactiveHighlight.modifier)
             .then(interactiveHighlight.gestureModifier)
-            .heightIn(min = 48f.dp)
-            .padding(horizontal = 16f.dp),
+            .heightIn(min = minHeight)
+            .padding(horizontal = horizontalPadding),
         horizontalArrangement = Arrangement.spacedBy(8f.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
         content = content,

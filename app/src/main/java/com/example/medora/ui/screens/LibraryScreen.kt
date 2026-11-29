@@ -68,6 +68,9 @@ import com.example.medora.ui.theme.MedoraPastel
 import com.example.medora.ui.theme.Spacing
 import java.text.DateFormat
 import java.util.Date
+import com.example.medora.ui.components.MedoraGlassButton
+import com.example.medora.ui.components.glassSource
+import com.example.medora.ui.components.rememberGlassBackdrop
 
 private const val MAX_PASTE_CHARS = 200_000
 private const val SNIPPET_RADIUS = 50
@@ -142,6 +145,8 @@ fun LibraryScreen(
     val groups = remember(filtered, query, noSubject, tag) { groupLectures(filtered, query.trim(), noSubject, tag) }
     val shown = remember(groups, openGroup) { if (openGroup == null) groups else groups.filter { it.name == openGroup } }
 
+    // Glass backdrop for the + button: the list (on the app background) shows through it.
+    val glass = rememberGlassBackdrop()
     Box(modifier = Modifier.fillMaxSize()) {
         if (lectures.isEmpty()) {
             Text(
@@ -151,7 +156,10 @@ fun LibraryScreen(
             )
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .glassSource(glass)
+                    .background(MaterialTheme.colorScheme.background),
                 contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = Spacing.xs, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
@@ -258,14 +266,13 @@ fun LibraryScreen(
         // One round + button. It opens a short menu: add, import, study packs.
         Box(modifier = Modifier.align(Alignment.BottomEnd).padding(Spacing.l)) {
             val addLabel = stringResource(R.string.add_lecture)
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary)
-                    .clickable(role = Role.Button) { menuOpen = true }
-                    .semantics { contentDescription = addLabel },
-                contentAlignment = Alignment.Center,
+            MedoraGlassButton(
+                onClick = { menuOpen = true },
+                backdrop = glass,
+                modifier = Modifier.size(56.dp).semantics { contentDescription = addLabel },
+                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
+                fallback = MaterialTheme.colorScheme.primary,
+                round = true,
             ) {
                 Image(
                     imageVector = MedoraIcons.Plus.themed(),
