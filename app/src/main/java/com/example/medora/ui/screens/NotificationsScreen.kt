@@ -27,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -62,6 +64,7 @@ class NotificationsViewModel(app: Application) : AndroidViewModel(app) {
     fun markRead(id: Long) { viewModelScope.launch { dao.markRead(id) } }
     fun markAllRead() { viewModelScope.launch { dao.markAllRead() } }
     fun clear() { viewModelScope.launch { dao.clear() } }
+    fun remove(id: Long) { viewModelScope.launch { dao.delete(id) } }
 }
 
 private const val DAY_MS = 86_400_000L
@@ -128,19 +131,29 @@ fun NotificationsScreen(vm: NotificationsViewModel = viewModel()) {
                     modifier = Modifier.weight(1f),
                 )
             }
-            NotifGroup(stringResource(R.string.b9_today), items.filter { it.at >= todayStart }, todayStart) { vm.markRead(it) }
+            val onTap: (Long) -> Unit = { vm.markRead(it) }
+            val onDelete: (Long) -> Unit = { vm.remove(it) }
+            NotifGroup(stringResource(R.string.b9_today), items.filter { it.at >= todayStart }, todayStart, onTap, onDelete)
             NotifGroup(
                 stringResource(R.string.b10_week),
                 items.filter { it.at >= weekStart && it.at < todayStart },
                 todayStart,
-            ) { vm.markRead(it) }
-            NotifGroup(stringResource(R.string.b10_earlier), items.filter { it.at < weekStart }, todayStart) { vm.markRead(it) }
+                onTap,
+                onDelete,
+            )
+            NotifGroup(stringResource(R.string.b10_earlier), items.filter { it.at < weekStart }, todayStart, onTap, onDelete)
         }
     }
 }
 
 @Composable
-private fun NotifGroup(title: String, list: List<AppNotification>, todayStart: Long, onTap: (Long) -> Unit) {
+private fun NotifGroup(
+    title: String,
+    list: List<AppNotification>,
+    todayStart: Long,
+    onTap: (Long) -> Unit,
+    onDelete: (Long) -> Unit,
+) {
     if (list.isEmpty()) return
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         Text(
@@ -149,20 +162,22 @@ private fun NotifGroup(title: String, list: List<AppNotification>, todayStart: L
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = Spacing.xs),
         )
-        list.forEach { NotifRow(it, todayStart, onTap) }
+        list.forEach { NotifRow(it, todayStart, onTap, onDelete) }
     }
 }
 
 @Composable
-private fun NotifRow(n: AppNotification, todayStart: Long, onTap: (Long) -> Unit) {
+private fun NotifRow(n: AppNotification, todayStart: Long, onTap: (Long) -> Unit, onDelete: (Long) -> Unit) {
     val isReview = n.kind == AppNotification.KIND_REVIEW
-    val tone = MedoraPastel.tone(if (isReview) 3 else 2)
+    val isStreak = n.kind == AppNotification.KIND_STREAK
+    val tone = MedoraPastel.tone(if (isReview) 3 else if (isStreak) 1 else 2)
     val surface = MaterialTheme.colorScheme.surface
-    val text = if (isReview) {
-        stringResource(R.string.b10_notif_review, n.value)
-    } else {
-        stringResource(R.string.b10_notif_task, n.value)
+    val text = when {
+        isReview -> stringResource(R.string.b10_notif_review, n.value)
+        isStreak -> stringResource(R.string.b11_notif_streak, n.value)
+        else -> stringResource(R.string.b10_notif_task, n.value)
     }
+    val deleteLabel = stringResource(R.string.b11_delete)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -177,7 +192,7 @@ private fun NotifRow(n: AppNotification, todayStart: Long, onTap: (Long) -> Unit
             contentAlignment = Alignment.Center,
         ) {
             androidx.compose.foundation.Image(
-                imageVector = (if (isReview) MedoraIcons.Study else MedoraIcons.Planner).themed(),
+                imageVector = (if (isReview) MedoraIcons.Study else if (isStreak) MedoraIcons.Progress else MedoraIcons.Planner).themed(),
                 contentDescription = null,
                 modifier = Modifier.size(Dimens.iconM),
             )
@@ -199,6 +214,21 @@ private fun NotifRow(n: AppNotification, todayStart: Long, onTap: (Long) -> Unit
         if (!n.read) {
             Spacer(Modifier.width(Spacing.m))
             Box(Modifier.size(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+        }
+        Spacer(Modifier.width(Spacing.s))
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .clickable { onDelete(n.id) }
+                .semantics { contentDescription = deleteLabel },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "✕",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

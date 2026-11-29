@@ -20,6 +20,7 @@ data class AppNotification(
     companion object {
         const val KIND_REVIEW = "review"
         const val KIND_TASK = "task"
+        const val KIND_STREAK = "streak"
     }
 }
 
@@ -39,6 +40,9 @@ interface NotificationDao {
 
     @Query("UPDATE notifications SET `read` = 1 WHERE `read` = 0")
     suspend fun markAllRead()
+
+    @Query("DELETE FROM notifications WHERE id = :id")
+    suspend fun delete(id: Long)
 
     @Query("DELETE FROM notifications")
     suspend fun clear()

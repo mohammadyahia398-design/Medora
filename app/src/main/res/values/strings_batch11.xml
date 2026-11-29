@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="b11_notif_streak">Study today to keep your %1$d-day streak</string>
+    <string name="b11_delete">Delete</string>
+    <string name="b11_seconds">%1$d s</string>
+    <string name="b11_time_up">Time is up</string>
+</resources>

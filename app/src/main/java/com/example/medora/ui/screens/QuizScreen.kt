@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -85,6 +86,13 @@ fun QuizScreen(
                         GlassBackButton(glass, onBack)
                         Spacer(Modifier.weight(1f))
                         Text(
+                            text = stringResource(R.string.b11_seconds, vm.remaining),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (selected == null && vm.remaining <= 10) MedoraColors.Coral else Color.White.copy(alpha = 0.85f),
+                        )
+                        Spacer(Modifier.width(Spacing.l))
+                        Text(
                             text = stringResource(R.string.progress_of, vm.index + 1, questions.size),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
@@ -130,7 +138,13 @@ fun QuizScreen(
                             }
                             if (selected != null) {
                                 Text(
-                                    text = stringResource(if (selected == q.correctIndex) R.string.correct else R.string.wrong),
+                                    text = stringResource(
+                                        when (selected) {
+                                            QUIZ_TIMEOUT -> R.string.b11_time_up
+                                            q.correctIndex -> R.string.correct
+                                            else -> R.string.wrong
+                                        },
+                                    ),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = if (selected == q.correctIndex) MedoraColors.Green else MedoraColors.Coral,

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="b11_notif_streak">ادرس اليوم لتحافظ على سلسلتك (%1$d يوم)</string>
+    <string name="b11_delete">حذف</string>
+    <string name="b11_seconds">%1$d ث</string>
+    <string name="b11_time_up">انتهى الوقت</string>
+</resources>

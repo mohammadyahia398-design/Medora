@@ -14,6 +14,8 @@ import com.example.medora.data.MedoraDatabase
 import com.example.medora.data.Mistake
 import com.example.medora.data.QuizResult
 import com.example.medora.domain.PageFinder
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class QuizQuestion(
@@ -27,6 +29,10 @@ class QuizQuestion(
 )
 
 private const val MAX_QUESTIONS = 10
+private const val QUESTION_SECONDS = 30
+
+// "selected" value when the time ran out: no option is marked, the answer counts as wrong.
+internal const val QUIZ_TIMEOUT = -1
 
 // Multiple-choice quiz from the user's own cards (wrong options = other cards' answers)
 // plus any AI questions. The final score is saved.
@@ -46,6 +52,9 @@ class QuizViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var score by mutableIntStateOf(0)
         private set
+    var remaining by mutableIntStateOf(QUESTION_SECONDS)
+        private set
+    private var timer: Job? = null
 
     init {
         load()
@@ -61,6 +70,20 @@ class QuizViewModel(app: Application) : AndroidViewModel(app) {
             score = 0
             selected = null
             loaded = true
+            if (questions.isNotEmpty()) startTimer()
+        }
+    }
+
+    // 30 seconds for each question. When it reaches zero the question counts as wrong.
+    private fun startTimer() {
+        timer?.cancel()
+        remaining = QUESTION_SECONDS
+        timer = viewModelScope.launch {
+            while (remaining > 0) {
+                delay(1000)
+                remaining -= 1
+            }
+            select(QUIZ_TIMEOUT)
         }
     }
 
@@ -94,6 +117,7 @@ class QuizViewModel(app: Application) : AndroidViewModel(app) {
 
     fun select(option: Int) {
         if (selected != null) return
+        timer?.cancel()
         selected = option
         val q = questions[index]
         if (option == q.correctIndex) {
@@ -115,8 +139,11 @@ class QuizViewModel(app: Application) : AndroidViewModel(app) {
         selected = null
         index += 1
         if (index == questions.size) {
+            timer?.cancel()
             val result = QuizResult(score = score, total = questions.size)
             viewModelScope.launch { stats.insertQuiz(result) }
+        } else {
+            startTimer()
         }
     }
 

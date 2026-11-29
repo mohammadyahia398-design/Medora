@@ -33,11 +33,42 @@ class ReminderWorker(
             if (openTasks > 0) {
                 db.notificationDao().insert(AppNotification(kind = AppNotification.KIND_TASK, value = openTasks))
             }
+            // Streak at risk: studied on the days before, nothing yet today.
+            val streak = streakAtRisk(db)
+            if (streak >= 2) {
+                db.notificationDao().insert(AppNotification(kind = AppNotification.KIND_STREAK, value = streak))
+            }
             Result.success()
         } catch (e: Exception) {
             Result.success()
         }
     }
+
+    // Days in a row (ending yesterday) with at least one review, or 0 if today already has one.
+    private suspend fun streakAtRisk(db: MedoraDatabase): Int {
+        val today = todayStart()
+        val days = db.statsDao().getAllLogs()
+            .map { dayIndex(it.reviewedAt, today) }
+            .filter { it >= 0 }
+            .toSet()
+        if (0 in days) return 0
+        var d = 1
+        var streak = 0
+        while (d in days) { streak++; d++ }
+        return streak
+    }
+
+    private fun dayStart(t: Long): Long = java.util.Calendar.getInstance().apply {
+        timeInMillis = t
+        set(java.util.Calendar.HOUR_OF_DAY, 0)
+        set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0)
+        set(java.util.Calendar.MILLISECOND, 0)
+    }.timeInMillis
+
+    // Whole days back from today (local time). Rounding fixes the 23 and 25 hour days.
+    private fun dayIndex(t: Long, today: Long): Int =
+        Math.round((today - dayStart(t)).toDouble() / 86_400_000.0).toInt()
 
     private fun todayStart(): Long = java.util.Calendar.getInstance().apply {
         set(java.util.Calendar.HOUR_OF_DAY, 0)

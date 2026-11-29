@@ -99,7 +99,7 @@ fun MedoraApp() {
     val isMistakes = route == ROUTE_MISTAKES
     val isPacks = route == ROUTE_PACKS || route == ROUTE_PACK
     // Splash, onboarding, goal, and the dark study screens (cards, quiz) draw their own top area.
-    val isFlow = route == ROUTE_SPLASH || route == ROUTE_ONBOARDING || route == ROUTE_GOAL || isReview || isQuiz || isExam || isPractice
+    val isFlow = route == ROUTE_SPLASH || route == ROUTE_ONBOARDING || route == ROUTE_GOAL || isReview || isQuiz || isExam || isPractice || isMistakes
     // The Focus screen (Study tab) has its own capsules on top, so no top bar there.
     val noTopBar = isFlow || tab == Tab.Study
     val isSub = isSettings || isNotifications || isLecture || isReview || isQuiz || isNote || isExam || isSources || isPractice || isMistakes || isPacks
@@ -206,7 +206,10 @@ fun MedoraApp() {
                     }
                     composable(ROUTE_SOURCES) { SourcesScreen() }
                     composable(ROUTE_MISTAKES) {
-                        MistakesScreen(onOpenLecture = { navController.navigate("lecture/$it") })
+                        MistakesScreen(
+                            onOpenLecture = { navController.navigate("lecture/$it") },
+                            onBack = { navController.popBackStack() },
+                        )
                     }
                     composable(
                         ROUTE_PRACTICE,
@@ -215,6 +218,7 @@ fun MedoraApp() {
                         PracticeScreen(
                             mode = entry.arguments?.getString("mode").orEmpty(),
                             onOpenLecture = { navController.navigate("lecture/$it") },
+                            onBack = { navController.popBackStack() },
                         )
                     }
                     composable(ROUTE_PACKS) {
