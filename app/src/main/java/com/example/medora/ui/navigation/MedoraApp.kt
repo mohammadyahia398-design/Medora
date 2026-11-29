@@ -157,7 +157,6 @@ fun MedoraApp() {
                         HomeScreen(
                             onReview = { navController.navigate(ROUTE_REVIEW) },
                             onOpenLecture = { navController.navigate("lecture/$it") },
-                            onBack = { navController.popBackStack() },
                         )
                     }
                     composable(Tab.Library.route) {
