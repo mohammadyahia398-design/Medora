@@ -99,7 +99,7 @@ fun MedoraApp() {
     val isMistakes = route == ROUTE_MISTAKES
     val isPacks = route == ROUTE_PACKS || route == ROUTE_PACK
     // Splash, onboarding, goal, and the dark study screens (cards, quiz) draw their own top area.
-    val isFlow = route == ROUTE_SPLASH || route == ROUTE_ONBOARDING || route == ROUTE_GOAL || isReview || isQuiz || isExam || isPractice || isMistakes
+    val isFlow = route == ROUTE_SPLASH || route == ROUTE_ONBOARDING || route == ROUTE_GOAL || isReview || isQuiz || isExam || isPractice || isMistakes || isSources || isPacks || isNotifications
     // The Focus screen (Study tab) has its own capsules on top, so no top bar there.
     val noTopBar = isFlow || tab == Tab.Study
     val isSub = isSettings || isNotifications || isLecture || isReview || isQuiz || isNote || isExam || isSources || isPractice || isMistakes || isPacks
@@ -191,7 +191,7 @@ fun MedoraApp() {
                     composable(ROUTE_SETTINGS) {
                         SettingsScreen(onOpenNotifications = { navController.navigate(ROUTE_NOTIFICATIONS) })
                     }
-                    composable(ROUTE_NOTIFICATIONS) { NotificationsScreen() }
+                    composable(ROUTE_NOTIFICATIONS) { NotificationsScreen(onBack = { navController.popBackStack() }) }
                     composable(ROUTE_REVIEW) {
                         ReviewScreen(
                             onOpenLecture = { navController.navigate("lecture/$it") },
@@ -204,7 +204,7 @@ fun MedoraApp() {
                             onBack = { navController.popBackStack() },
                         )
                     }
-                    composable(ROUTE_SOURCES) { SourcesScreen() }
+                    composable(ROUTE_SOURCES) { SourcesScreen(onBack = { navController.popBackStack() }) }
                     composable(ROUTE_MISTAKES) {
                         MistakesScreen(
                             onOpenLecture = { navController.navigate("lecture/$it") },
@@ -222,7 +222,10 @@ fun MedoraApp() {
                         )
                     }
                     composable(ROUTE_PACKS) {
-                        PacksScreen(onOpenPack = { navController.navigate("pack/$it") })
+                        PacksScreen(
+                            onOpenPack = { navController.navigate("pack/$it") },
+                            onBack = { navController.popBackStack() },
+                        )
                     }
                     composable(
                         ROUTE_PACK,
@@ -232,6 +235,7 @@ fun MedoraApp() {
                             id = entry.arguments?.getLong("id") ?: 0L,
                             onOpenLecture = { navController.navigate("lecture/$it") },
                             onDeleted = { navController.popBackStack() },
+                            onBack = { navController.popBackStack() },
                         )
                     }
                     composable(ROUTE_QUIZ) {

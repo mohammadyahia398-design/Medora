@@ -44,7 +44,10 @@ import com.example.medora.domain.Insights
 import com.example.medora.export.PdfExporter
 import com.example.medora.export.PdfLabels
 import com.example.medora.ui.components.MedoraButton
-import com.example.medora.ui.components.MedoraCard
+import com.example.medora.ui.components.MedoraGlassButton
+import com.example.medora.ui.components.ImmersiveGlass
+import androidx.compose.ui.graphics.Color
+import com.example.medora.ui.theme.MedoraColors
 import com.example.medora.ui.theme.Spacing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -52,44 +55,47 @@ import kotlinx.coroutines.withContext
 
 // List of study packs + "New pack".
 @Composable
-fun PacksScreen(onOpenPack: (Long) -> Unit, vm: PacksViewModel = viewModel()) {
+fun PacksScreen(onOpenPack: (Long) -> Unit, onBack: () -> Unit = {}, vm: PacksViewModel = viewModel()) {
     val packs by vm.packs.collectAsState()
     val lectures by vm.lectures.collectAsState()
     val cards by vm.cards.collectAsState()
     var showNew by remember { mutableStateOf(false) }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(Spacing.l),
-        verticalArrangement = Arrangement.spacedBy(Spacing.m),
-    ) {
-        item {
-            Text(
-                text = stringResource(R.string.packs_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        item {
-            MedoraButton(
-                text = stringResource(R.string.packs_new),
-                onClick = { showNew = true },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        if (packs.isEmpty()) {
-            item { Text(stringResource(R.string.packs_empty), style = MaterialTheme.typography.bodyLarge) }
-        }
-        items(packs, key = { it.id }) { pack ->
-            val ids = pack.ids().toSet()
-            val inPack = lectures.filter { it.id in ids }
-            val cardCount = cards.count { it.lectureId in ids }
-            MedoraCard(modifier = Modifier.fillMaxWidth().clickable { onOpenPack(pack.id) }) {
-                Text(pack.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    GlassScreen(title = stringResource(R.string.packs_title), onBack = onBack) { glass ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(Spacing.l),
+            verticalArrangement = Arrangement.spacedBy(Spacing.m),
+        ) {
+            item {
                 Text(
-                    text = stringResource(R.string.packs_counts, inPack.size, cardCount),
-                    style = MaterialTheme.typography.bodySmall,
+                    text = stringResource(R.string.packs_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.7f),
                 )
+            }
+            item {
+                MedoraButton(
+                    text = stringResource(R.string.packs_new),
+                    onClick = { showNew = true },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (packs.isEmpty()) {
+                item { Text(stringResource(R.string.packs_empty), style = MaterialTheme.typography.bodyLarge) }
+            }
+            items(packs, key = { it.id }) { pack ->
+                val ids = pack.ids().toSet()
+                val inPack = lectures.filter { it.id in ids }
+                val cardCount = cards.count { it.lectureId in ids }
+                GlassCard(glass, gap = Spacing.xs, onClick = { onOpenPack(pack.id) }) {
+                    Text(pack.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = stringResource(R.string.packs_counts, inPack.size, cardCount),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.7f),
+                    )
+                }
             }
         }
     }
@@ -115,6 +121,7 @@ fun PackDetailScreen(
     id: Long,
     onOpenLecture: (Long) -> Unit,
     onDeleted: () -> Unit,
+    onBack: () -> Unit = {},
     vm: PacksViewModel = viewModel(),
 ) {
     val pack by remember(id) { vm.pack(id) }.collectAsState(initial = null)
@@ -164,69 +171,78 @@ fun PackDetailScreen(
 
     if (current == null) return
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(Spacing.l),
-        verticalArrangement = Arrangement.spacedBy(Spacing.m),
-    ) {
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                Text(current.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text(
-                    text = stringResource(R.string.packs_counts, inPack.size, packCards.size),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    MedoraButton(
-                        text = stringResource(R.string.packs_edit),
-                        onClick = { showEdit = true },
-                        modifier = Modifier.weight(1f),
+    GlassScreen(title = stringResource(R.string.packs_title), onBack = onBack) { glass ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(Spacing.l),
+            verticalArrangement = Arrangement.spacedBy(Spacing.m),
+        ) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    Text(current.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = stringResource(R.string.packs_counts, inPack.size, packCards.size),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.7f),
                     )
-                    MedoraButton(
-                        text = stringResource(R.string.export_pdf),
-                        onClick = {
-                            val name = current.name.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(40).ifBlank { "pack" }
-                            pdfLauncher.launch("$name.pdf")
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                TextButton(onClick = { confirmDelete = true }) {
-                    Text(stringResource(R.string.packs_delete), color = MaterialTheme.colorScheme.error)
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                        MedoraGlassButton(
+                            onClick = { showEdit = true },
+                            backdrop = glass,
+                            modifier = Modifier.weight(1f),
+                            tint = Color.White.copy(alpha = 0.10f),
+                            fallback = ImmersiveGlass.frostSolid,
+                        ) {
+                            Text(stringResource(R.string.packs_edit), style = MaterialTheme.typography.labelLarge, color = Color.White)
+                        }
+                        MedoraButton(
+                            text = stringResource(R.string.export_pdf),
+                            onClick = {
+                                val name = current.name.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(40).ifBlank { "pack" }
+                                pdfLauncher.launch("$name.pdf")
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    TextButton(onClick = { confirmDelete = true }) {
+                        Text(stringResource(R.string.packs_delete), color = MedoraColors.Coral)
+                    }
                 }
             }
-        }
-        if (inPack.isEmpty()) {
-            item { Text(stringResource(R.string.packs_no_lectures), style = MaterialTheme.typography.bodyLarge) }
-        }
-        items(inPack, key = { it.id }) { l ->
-            val insights = remember(l.insightsJson) { Insights.parse(l.insightsJson) }
-            MedoraCard(modifier = Modifier.fillMaxWidth().clickable { onOpenLecture(l.id) }) {
-                Text(l.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                if (l.subject.isNotBlank()) Text(l.subject, style = MaterialTheme.typography.bodySmall)
-                Text(
-                    text = stringResource(
-                        R.string.packs_lecture_parts,
-                        packCards.count { it.lectureId == l.id },
-                        insights.terms.size,
-                        insights.tables.size,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                if (l.summary.isNotBlank()) {
+            if (inPack.isEmpty()) {
+                item { Text(stringResource(R.string.packs_no_lectures), style = MaterialTheme.typography.bodyLarge) }
+            }
+            items(inPack, key = { it.id }) { l ->
+                val insights = remember(l.insightsJson) { Insights.parse(l.insightsJson) }
+                GlassCard(glass, gap = Spacing.s, onClick = { onOpenLecture(l.id) }) {
+                    Text(l.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    if (l.subject.isNotBlank()) {
+                        Text(l.subject, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.7f))
+                    }
                     Text(
-                        text = l.summary,
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 4,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                } else {
-                    Text(
-                        text = stringResource(R.string.packs_no_summary),
+                        text = stringResource(
+                            R.string.packs_lecture_parts,
+                            packCards.count { it.lectureId == l.id },
+                            insights.terms.size,
+                            insights.tables.size,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MedoraColors.Sky,
                     )
+                    if (l.summary.isNotBlank()) {
+                        Text(
+                            text = l.summary,
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 4,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.packs_no_summary),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = 0.7f),
+                        )
+                    }
                 }
             }
         }

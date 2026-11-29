@@ -7,6 +7,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -25,9 +32,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.medora.ui.components.GlassBox
 import com.example.medora.ui.components.ImmersiveGlass
+import com.example.medora.ui.components.MedoraImmersive
 import com.example.medora.ui.theme.MedoraColors
 import com.example.medora.ui.theme.Spacing
 import com.kyant.backdrop.backdrops.LayerBackdrop
@@ -42,6 +51,8 @@ internal enum class GlassOptionState { Idle, Selected, Right, Wrong, Dim }
 internal fun GlassCard(
     glass: LayerBackdrop,
     modifier: Modifier = Modifier,
+    gap: Dp = Spacing.m,
+    onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     GlassBox(
@@ -49,11 +60,12 @@ internal fun GlassCard(
         shape = RoundedCornerShape(28.dp),
         tint = ImmersiveGlass.frost,
         fallback = ImmersiveGlass.frostSolid,
+        onClick = onClick,
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(Spacing.l),
-            verticalArrangement = Arrangement.spacedBy(Spacing.m),
+            verticalArrangement = Arrangement.spacedBy(gap),
             content = content,
         )
     }
@@ -153,6 +165,9 @@ internal fun GlassTextField(
     label: String,
     enabled: Boolean,
     modifier: Modifier = Modifier,
+    singleLine: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
     val fill = Color.White.copy(alpha = 0.10f)
     OutlinedTextField(
@@ -160,6 +175,9 @@ internal fun GlassTextField(
         onValueChange = onValueChange,
         label = { Text(label) },
         enabled = enabled,
+        singleLine = singleLine,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
         shape = RoundedCornerShape(28.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = Color.White,
@@ -178,4 +196,31 @@ internal fun GlassTextField(
         ),
         modifier = modifier.fillMaxWidth(),
     )
+}
+
+// A whole screen on the dark glass scene: glass back button + title on top, then the content.
+// Used by the secondary screens (sources, packs). No top bar from MedoraApp there.
+@Composable
+internal fun GlassScreen(
+    title: String,
+    onBack: () -> Unit,
+    content: @Composable ColumnScope.(LayerBackdrop) -> Unit,
+) {
+    MedoraImmersive { glass ->
+        Column(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.s),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GlassBackButton(glass, onBack)
+                Spacer(Modifier.width(Spacing.m))
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            content(glass)
+        }
+    }
 }

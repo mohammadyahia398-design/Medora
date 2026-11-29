@@ -40,7 +40,9 @@ import com.example.medora.R
 import com.example.medora.sources.SourceCache
 import com.example.medora.sources.SourceItem
 import com.example.medora.ui.components.MedoraButton
-import com.example.medora.ui.components.MedoraCard
+import com.example.medora.ui.theme.MedoraColors
+import androidx.compose.ui.graphics.Color
+import com.kyant.backdrop.backdrops.LayerBackdrop
 import kotlinx.coroutines.launch
 import java.net.URLEncoder
 
@@ -99,79 +101,84 @@ private fun citationOf(item: SourceItem, accessed: String): String {
 }
 
 @Composable
-fun SourcesScreen(vm: SourcesViewModel = viewModel()) {
+fun SourcesScreen(onBack: () -> Unit = {}, vm: SourcesViewModel = viewModel()) {
     val results = vm.results
     val error = vm.error
     val loading = vm.loading
+    val soft = Color.White.copy(alpha = 0.7f)
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            Text(
-                text = stringResource(R.string.sources_hint),
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        item {
-            OutlinedTextField(
-                value = vm.query,
-                onValueChange = { vm.query = it },
-                label = { Text(stringResource(R.string.sources_query)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { vm.search() }),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        item {
-            MedoraButton(
-                text = stringResource(R.string.sources_search),
-                onClick = { vm.search() },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        item { TrustedSitesCard(vm.query.trim()) }
-        if (loading) {
-            item { CircularProgressIndicator() }
-        }
-        if (vm.fromCache && results.isNotEmpty() && !loading) {
+    GlassScreen(title = stringResource(R.string.sources_title), onBack = onBack) { glass ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             item {
                 Text(
-                    text = stringResource(R.string.sources_cached, vm.accessed),
+                    text = stringResource(R.string.sources_hint),
                     style = MaterialTheme.typography.bodySmall,
+                    color = soft,
                 )
             }
-        }
-        if (error != null) {
             item {
-                Text(
-                    text = stringResource(R.string.sources_error, error),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
+                GlassTextField(
+                    value = vm.query,
+                    onValueChange = { vm.query = it },
+                    label = stringResource(R.string.sources_query),
+                    enabled = true,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { vm.search() }),
                 )
             }
-        }
-        if (vm.searched && results.isEmpty() && !loading && error == null) {
             item {
-                Text(
-                    text = stringResource(R.string.sources_empty),
-                    style = MaterialTheme.typography.bodyMedium,
+                MedoraButton(
+                    text = stringResource(R.string.sources_search),
+                    onClick = { vm.search() },
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
-        }
-        items(results) { item ->
-            SourceCard(item, vm.accessed)
+            item { TrustedSitesCard(glass, vm.query.trim()) }
+            if (loading) {
+                item { CircularProgressIndicator() }
+            }
+            if (vm.fromCache && results.isNotEmpty() && !loading) {
+                item {
+                    Text(
+                        text = stringResource(R.string.sources_cached, vm.accessed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = soft,
+                    )
+                }
+            }
+            if (error != null) {
+                item {
+                    Text(
+                        text = stringResource(R.string.sources_error, error),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MedoraColors.Coral,
+                    )
+                }
+            }
+            if (vm.searched && results.isEmpty() && !loading && error == null) {
+                item {
+                    Text(
+                        text = stringResource(R.string.sources_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+            items(results) { item ->
+                SourceCard(glass, item, vm.accessed)
+            }
         }
     }
 }
 
 @Composable
-private fun SourceCard(item: SourceItem, accessed: String) {
+private fun SourceCard(glass: LayerBackdrop, item: SourceItem, accessed: String) {
     val context = LocalContext.current
-    MedoraCard(modifier = Modifier.fillMaxWidth(), spaced = false) {
+    GlassCard(glass, gap = 4.dp) {
         Text(
             text = item.title,
             style = MaterialTheme.typography.titleMedium,
@@ -198,6 +205,7 @@ private fun SourceCard(item: SourceItem, accessed: String) {
         Text(
             text = stringResource(R.string.sources_accessed, accessed),
             style = MaterialTheme.typography.bodySmall,
+            color = Color.White.copy(alpha = 0.7f),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             TextButton(onClick = {
@@ -229,9 +237,9 @@ private val trustedSites = listOf(
 )
 
 @Composable
-private fun TrustedSitesCard(query: String) {
+private fun TrustedSitesCard(glass: LayerBackdrop, query: String) {
     val context = LocalContext.current
-    MedoraCard(modifier = Modifier.fillMaxWidth()) {
+    GlassCard(glass) {
         Text(
             text = stringResource(R.string.sources_trusted_title),
             style = MaterialTheme.typography.titleMedium,
@@ -240,6 +248,7 @@ private fun TrustedSitesCard(query: String) {
         Text(
             text = stringResource(R.string.sources_trusted_hint),
             style = MaterialTheme.typography.bodySmall,
+            color = Color.White.copy(alpha = 0.7f),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             trustedSites.forEach { (name, base) ->
