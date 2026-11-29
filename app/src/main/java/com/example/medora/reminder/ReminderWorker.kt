@@ -11,6 +11,7 @@ import com.example.medora.MainActivity
 import com.example.medora.R
 import com.example.medora.data.AppNotification
 import com.example.medora.data.MedoraDatabase
+import com.example.medora.widget.MedoraWidget
 
 // Runs once a day. Sends a notification only if there are cards due for review.
 class ReminderWorker(
@@ -38,6 +39,7 @@ class ReminderWorker(
             if (streak >= 2) {
                 db.notificationDao().insert(AppNotification(kind = AppNotification.KIND_STREAK, value = streak))
             }
+            MedoraWidget.refresh(applicationContext)
             Result.success()
         } catch (e: Exception) {
             Result.success()

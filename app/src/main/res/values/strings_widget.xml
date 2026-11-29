@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Cards due today, your streak and today\'s reviews.</string>
+    <string name="widget_due">Cards due</string>
+    <string name="widget_streak">Day streak</string>
+    <string name="widget_today">Reviewed today</string>
+</resources>

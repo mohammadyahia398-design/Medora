@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">بطاقات اليوم المستحقة، وسلسلتك، ومراجعات اليوم.</string>
+    <string name="widget_due">بطاقات مستحقة</string>
+    <string name="widget_streak">أيام متتالية</string>
+    <string name="widget_today">راجعت اليوم</string>
+</resources>

@@ -8,6 +8,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import com.example.medora.settings.AppPrefs
 import com.example.medora.ui.navigation.MedoraApp
 import com.example.medora.ui.theme.MedoraTheme
+import com.example.medora.widget.MedoraWidget
 
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
@@ -27,5 +28,11 @@ class MainActivity : ComponentActivity() {
                 MedoraApp()
             }
         }
+    }
+
+    // Keep the home-screen widget in step with what was done in the app.
+    override fun onStop() {
+        super.onStop()
+        MedoraWidget.refresh(this)
     }
 }

@@ -13,6 +13,7 @@ import com.example.medora.data.MedoraDatabase
 import com.example.medora.data.ReviewLog
 import com.example.medora.domain.Fsrs
 import com.example.medora.domain.PageFinder
+import com.example.medora.widget.MedoraWidget
 import kotlinx.coroutines.launch
 
 // One review session over the cards that are due now. Each answer is saved
@@ -66,6 +67,7 @@ class ReviewViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             repo.update(Fsrs.schedule(card, rating))
             stats.insertLog(ReviewLog(cardId = card.id, rating = rating.value))
+            MedoraWidget.refresh(getApplication<Application>())
         }
     }
 

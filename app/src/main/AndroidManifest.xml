@@ -26,6 +26,18 @@
             android:exported="false"
             android:process=":crash"
             android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar" />
+        <!-- Home-screen widget: cards due, streak, reviews today. -->
+        <receiver
+            android:name=".widget.MedoraWidgetProvider"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/medora_widget_info" />
+        </receiver>
         <!-- Shares a kept original file (PDF, photo) with a viewer app, read-only. -->
         <provider
             android:name="androidx.core.content.FileProvider"
