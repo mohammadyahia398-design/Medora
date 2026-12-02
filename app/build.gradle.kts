@@ -1,63 +1,96 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.devtools.ksp")
 }
+
 android {
-    namespace = "com.waffil.app"
-    compileSdk = 35
+    // TEMPORARY id: must be finalized before the first Google Play release
+    namespace = "com.example.medora"
+    compileSdk = 36
+
     defaultConfig {
-        applicationId = "com.waffil.app"
+        applicationId = "com.medora.studyapp"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
+        targetSdk = 34
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "0.1.0"
     }
+
+    // Fixed DEV key (public on purpose): lets new builds update the installed app.
+    // NOT for Google Play. The real release key must stay secret.
     signingConfigs {
-        getByName("debug") {
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+        create("dev") {
+            storeFile = file("medora-dev.p12")
+            storeType = "PKCS12"
+            storePassword = "medora-dev"
+            keyAlias = "medoradev"
+            keyPassword = "medora-dev"
         }
     }
-    buildFeatures { compose = true }
+
+    buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("dev")
+            // R8 on the test APK too: smaller and faster app, and release-like shrinking.
+            // Names are not obfuscated, so crash reports stay readable.
+            // Turn off with medora.r8Debug=false in gradle.properties if a build or crash needs it.
+            val r8Debug = (project.findProperty("medora.r8Debug") as String?)?.toBoolean() ?: true
+            isMinifyEnabled = r8Debug
+            isShrinkResources = r8Debug
+            if (r8Debug) {
+                proguardFiles(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    "proguard-rules.pro",
+                    "proguard-debug.pro",
+                )
+            }
+        }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
-    packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1,LICENSE*,NOTICE*,DEPENDENCIES}" } }
+
+    buildFeatures {
+        compose = true
+    }
 }
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
 dependencies {
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.fragment.ktx)
-    implementation(libs.androidx.biometric)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material.icons.extended)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
-    ksp(libs.androidx.room.compiler)
-    implementation(libs.koin.android)
-    implementation(libs.koin.compose)
-    implementation(libs.timber)
-    implementation(libs.coil.compose)
-    implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.androidx.datastore.preferences)
-    implementation(libs.junrar)
-    implementation(libs.commons.compress)
-    debugImplementation(libs.androidx.compose.ui.tooling)
-    testImplementation(libs.junit)
-    testImplementation(libs.truth)
-    testImplementation(libs.org.json)
-    testImplementation(libs.kotlinx.coroutines.test)
+    val composeBom = platform("androidx.compose:compose-bom:2026.06.01")
+    implementation(composeBom)
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.activity:activity-compose:1.9.2")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.navigation:navigation-compose:2.7.7")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6")
+    implementation("androidx.room:room-runtime:2.8.4")
+    implementation("androidx.room:room-ktx:2.8.4")
+    ksp("androidx.room:room-compiler:2.8.4")
+    implementation("io.github.kyant0:backdrop:1.0.6")
+    implementation("io.github.kyant0:shapes:1.2.0")
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    // On-device OCR for photos and scanned PDF pages (bundled Latin model, offline).
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 }
